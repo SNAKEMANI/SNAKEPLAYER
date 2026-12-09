@@ -1,21 +1,38 @@
 // SNAKEPLAYER site: language switching, icons, small interactions. No dependencies, no tracking.
 (function () {
   "use strict";
+  var deepLink = null;
   var jamMatch = /[?&]jam=([A-Za-z0-9_-]+)/.exec(location.search);
-  if (jamMatch) location.replace("snakeplayer://jam/" + jamMatch[1]);
+  if (jamMatch) deepLink = "snakeplayer://jam/" + jamMatch[1];
   var playMatch = /[?&]play=([^&]+)/.exec(location.search);
-  if (playMatch) {
+  if (!deepLink && playMatch) {
     try {
       var targetUrl = decodeURIComponent(playMatch[1]);
-      if (/^(https?:\/\/|spotify:)/i.test(targetUrl)) location.replace("snakeplayer://open/" + targetUrl);
+      if (/^(https?:\/\/|spotify:)/i.test(targetUrl)) deepLink = "snakeplayer://open/" + targetUrl;
     } catch (e) {}
+  }
+  if (deepLink) {
+    location.replace(deepLink);
+    window.addEventListener("DOMContentLoaded", function () {
+      var bar = document.createElement("div");
+      bar.style.cssText = "position:fixed;inset:auto 16px 16px;z-index:9999;max-width:460px;margin:0 auto;padding:14px 18px;border-radius:14px;background:#161412;border:1px solid rgba(221,255,71,.35);color:#f5f3ef;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,.55);font:500 14px/1.4 system-ui,sans-serif";
+      var label = document.createElement("span");
+      label.textContent = jamMatch ? "Join Listen Together in SNAKEPLAYER" : "Open this track in SNAKEPLAYER";
+      var a = document.createElement("a");
+      a.href = deepLink;
+      a.textContent = "Open SNAKEPLAYER";
+      a.style.cssText = "padding:8px 14px;border-radius:999px;background:#ddff47;color:#0f0d0b;font-weight:700;text-decoration:none;white-space:nowrap";
+      bar.appendChild(label);
+      bar.appendChild(a);
+      document.body.appendChild(bar);
+    });
   }
   var LANGS = [
     ["en", "English"], ["tr", "Türkçe"], ["de", "Deutsch"], ["es", "Español"], ["fr", "Français"],
     ["pt", "Português (BR)"], ["ru", "Русский"], ["uk", "Українська"], ["id", "Bahasa Indonesia"],
     ["ja", "日本語"], ["ko", "한국어"]
   ];
-  var REPO = "shadesofdeath/ShadeTube";
+  var REPO = "SNAKEMANI/SNAKEPLAYER";
   var doc = document, root = doc.documentElement;
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
                 set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
